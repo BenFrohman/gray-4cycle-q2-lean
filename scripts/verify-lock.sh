@@ -102,7 +102,7 @@ print("[PASS] locked statement hashes match")
 PY
 
 echo "== lake build"
-lake build || fail "lake build failed"
+lake build Gray4Cycle Semantics VerifyAxioms || fail "lake build failed"
 pass "lake build"
 
 echo "== axiom audit"

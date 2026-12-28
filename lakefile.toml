@@ -1,6 +1,6 @@
 name = "gray4cycle"
 version = "1.0.0"
-defaultTargets = ["Gray4Cycle", "Semantics"]
+defaultTargets = ["Gray4Cycle", "Semantics", "VerifyAxioms"]
 
 [[lean_lib]]
 name = "Gray4Cycle"
