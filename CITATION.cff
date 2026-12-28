@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this software or its accompanying paper, please cite it as below."
+type: software
+title: "The Gray 4-Cycle 0 → 1 → 3 → 2 → 0: Hypercube Faces, the Klein Four-Group, Parity, Discrete Curl, and the Tanner C4-Free Criterion"
+version: 1.0.0
+date-released: "2026-12-28"
+license: Apache-2.0
+repository-code: "https://github.com/BenFrohman/gray-4cycle-q2-lean"
+url: "https://doi.org/10.5281/zenodo.25728360"
+doi: "10.5281/zenodo.25728360"
+authors:
+  - family-names: Frohman
+    given-names: Benjamin Stanley
+    orcid: "https://orcid.org/0009-0006-7068-3718"
+keywords:
+  - Lean 4
+  - Gray code
+  - hypercube
+  - Klein four-group
+  - LDPC
+  - Tanner graph
+  - Truth Gate

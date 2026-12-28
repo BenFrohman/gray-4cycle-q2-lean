@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "repo": "BenFrohman/gray-4cycle-q2-lean",
+  "version": "v1.0.0",
+  "toolchain": "leanprover/lean4:v4.30.0",
+  "semantics": "Semantics.lean",
+  "lock": {
+    "status": "locked",
+    "locked_by": "Benjamin Stanley Frohman (ORCID 0009-0006-7068-3718)",
+    "locked_on": "2026-12-28",
+    "note": "paper_claim is an independent transcription of Theorem 2.1 of paper/main.tex. intended_correspondence is proved by translating the five clauses, not by reflexivity."
+  },
+  "standard_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "paper": {
+    "path": "paper/main.tex",
+    "section": "Section 2, Theorem 2.1 (Main Theorem)",
+    "sha256": "79ab77fd8d8e4f52ce7a5182b4fc9a3bf9eb1407e3ca49003bf16e8b49073ded",
+    "pdf": "paper/main.pdf",
+    "pdf_sha256": "f80c53e3700a32bea97d8bb6b203561b6941a37fd372210c2c43679d57b06386",
+    "doi": "10.5281/zenodo.25728360",
+    "concept_doi": "10.5281/zenodo.25728359"
+  },
+  "formalClaimSha256": "19de333ed40dd353b4688a2bb0ee7d4997e7654b1744d33cd88ef1df966624c7",
+  "paperClaimSha256": "29dc01d8d02a8b0e297be150739dc185fbf4e6f47fac86dc7c8062aec31e1629",
+  "publicTheorem": "Gray4Cycle.Semantics.main_theorem_locked",
+  "correspondence": "Gray4Cycle.Semantics.intended_correspondence"
+}

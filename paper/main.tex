@@ -1,0 +1,400 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xcolor}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{The Gray 4-Cycle $0 \to 1 \to 3 \to 2 \to 0$:\\
+Hypercube Faces, the Klein Four-Group, Parity, Discrete Curl,\\
+and the Tanner $C_4$-Free Criterion\\[4pt]
+\large A Pure Lean 4 Core Formalization with an Honest Truth Gate}
+\author{Benjamin Stanley Frohman\\
+Independent Researcher\\
+ORCID: \href{https://orcid.org/0009-0006-7068-3718}{0009-0006-7068-3718}\\
+\texttt{frohmanbenjamin@gmail.com}}
+\date{December 28, 2026\\[4pt]
+Version v1.0.0\\
+Zenodo DOI: \href{https://doi.org/10.5281/zenodo.25728360}{10.5281/zenodo.25728360}\\
+Concept DOI: \href{https://doi.org/10.5281/zenodo.25728359}{10.5281/zenodo.25728359}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The reflected binary sequence of Gray~\cite{Gray1953} traverses the four two-bit strings in the order $00, 01, 11, 10$, that is, in the order $0, 1, 3, 2$ of their integer values. The same closed walk is the boundary of the square graph $Q_2$, the Cayley graph of the Klein four-group $V_4 = \mathbb{Z}_2 \times \mathbb{Z}_2$~\cite{Klein1884}, and the shortest obstruction cycle in the Tanner graph of a low-density parity-check code~\cite{Gallager1962,Tanner1981}. This paper states and proves five theorems about that 4-cycle and records their formalization in pure Lean~4 core~\cite{MouraUllrich2021}, with no external library. First, $0$ and $3$ have Hamming distance $2$, the walk $0 \to 1 \to 3 \to 2 \to 0$ is a 4-cycle of $Q_2$, every 4-cycle of $Q_2$ is one of its eight dihedral images, and every 2-face of every hypercube $Q_n$ is graph-isomorphic to $Q_2$ by the labelling that carries the Gray cycle to the boundary of the face. Second, alternating the two generators of $V_4$ traces the same cycle, and the permutation $(0\ 1\ 3\ 2)$ is a bijection of exact order $4$. Third, bit parity makes $Q_2$ the complete bipartite graph $K_{2,2}$, so parity strictly alternates along every 4-cycle. Fourth, the signed circulation of every discrete gradient around the cycle vanishes, and an antisymmetric 1-cochain on $Q_2$ is a discrete gradient on the edges if and only if its circulation vanishes. Fifth, the Tanner graph of a binary parity-check matrix has no 4-cycle if and only if no two distinct rows share two or more ones, equivalently if and only if every pair of distinct rows has overlap cardinality at most one; since the Tanner graph is bipartite, this is equivalent to every simple cycle having length at least $6$. Every theorem is checked by the Lean kernel. The repository carries a Truth Gate in which \texttt{paper\_claim} is an independent transcription of the Main Theorem below, and \texttt{intended\_correspondence} proves the formal development equivalent to that transcription by explicit reasoning, using only the axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
+\end{abstract}
+
+\tableofcontents
+
+\section{Introduction}
+
+A Gray code lists the binary strings of a fixed length so that consecutive strings, including the last and the first in the cyclic case, differ in exactly one bit~\cite{Gray1953,Savage1997}. For two bits the cyclic Gray code is
+\[
+00 \to 01 \to 11 \to 10 \to 00,
+\]
+which in decimal labels is the closed walk $0 \to 1 \to 3 \to 2 \to 0$. The graph whose vertices are the binary strings of length $n$, with an edge between strings at Hamming distance one, is the $n$-dimensional hypercube $Q_n$~\cite{HararyHayesWu1988,Hamming1950}. The two-dimensional hypercube $Q_2$ is the square, and the Gray walk is its boundary.
+
+The same four labels carry the Klein four-group. Writing the strings as pairs of bits, $V_4 = \mathbb{Z}_2 \times \mathbb{Z}_2$ acts on itself by addition, and the Cayley graph for the two standard generators is again the square~\cite{Klein1884,Cayley1878}. The walk that alternates the two generators is the Gray walk, and following it is the cyclic permutation $(0\ 1\ 3\ 2)$.
+
+Three further structures see the same cycle. Bit parity splits the vertices into even and odd parts, and every edge crosses between the parts, so $Q_2 \cong K_{2,2}$ and every 4-cycle alternates parity~\cite{Diestel2017}. On the cochain side, the signed sum of a discrete gradient around the boundary of a face is zero, which is the discrete form of $d \circ d = 0$ and of $\partial^2 = 0$~\cite{DesbrunHiraniLeokMarsden2005,GradyPolimeni2010}. In coding theory, the Tanner graph of a parity-check matrix is bipartite, with check nodes on one side and variable nodes on the other~\cite{Tanner1981}; a 4-cycle arises exactly when two checks share two variables, and short cycles degrade iterative decoding of low-density parity-check codes~\cite{Gallager1962,Gallager1963,MacKayNeal1996,RichardsonUrbanke2001,HuEleftheriouArnold2005}.
+
+The contribution of this paper is a single formal development, written in Lean~4 core without Mathlib, that proves all five statements and ties them to the English Main Theorem through an explicit equivalence. Formal proof assistants make the distinction between a proved statement and a claimed statement mechanically checkable~\cite{MouraUllrich2021,AvigadDeMouraKongUllrich2014,BuzzardCommelinMassot2020,HalesEtAl2017}. The Truth Gate described in Section~\ref{sec:truth} is designed so that the equivalence cannot be discharged by making the paper statement an alias of the formal statement.
+
+\section{Main Theorem}
+\label{sec:main}
+
+\begin{theorem}[Main Theorem]
+\label{thm:main}
+The following five statements hold.
+
+(1) On the vertex set $\{0,1,2,3\}$, declare two vertices adjacent when their binary representations differ in exactly one bit. Then $0$ and $3$ differ in two bits, hence are not adjacent. The walk $0\to 1\to 3\to 2\to 0$ is a $4$-cycle, and every $4$-cycle on this graph is obtained from $(0,1,3,2)$ by a cyclic shift or by a cyclic shift of the reversed tuple $(0,2,3,1)$. For every $n$, every pair of distinct coordinates $i\neq j$, and every base vertex $v$, the four vertices obtained from $v$ by flipping neither, only $i$, only $j$, or both $i$ and $j$, induce a subgraph isomorphic to this square, and the isomorphism carries $0\to 1\to 3\to 2\to 0$ to the boundary walk of that $2$-face.
+
+(2) Let $V_4=\{0,1\}^2$ with componentwise exclusive-or, and encode $(0,0)\mapsto 0$, $(0,1)\mapsto 1$, $(1,0)\mapsto 2$, $(1,1)\mapsto 3$. Starting at $(0,0)$ and alternately adding the generators $(0,1)$ and $(1,0)$ produces the encoded walk $0\to 1\to 3\to 2\to 0$. The permutation of $\{0,1,2,3\}$ sending $0\mapsto 1$, $1\mapsto 3$, $3\mapsto 2$, and $2\mapsto 0$ is a bijection of order exactly $4$, and it advances the encoded Cayley walk by one step.
+
+(3) Call $0$ and $3$ even and call $1$ and $2$ odd. Every edge of the square joins an even vertex to an odd vertex, and every even vertex is adjacent to every odd vertex. Consequently, in every $4$-cycle $(a,b,c,d)$ the parities strictly alternate.
+
+(4) For an integer-valued function $f$ on the square, set $df(u,v)=f(v)-f(u)$. The signed circulation $df(0,1)+df(1,3)+df(3,2)+df(2,0)$ is zero. The same vanishing holds for the signed circulation of $df$ around every $2$-face of every hypercube $Q_n$. Conversely, an antisymmetric integer assignment to ordered pairs of vertices of the square agrees on every edge with $df$ for some $f$ if and only if its signed circulation around $0\to 1\to 3\to 2\to 0$ is zero.
+
+(5) For a binary matrix $H$, join check $i$ to variable $j$ precisely when $H_{ij}=1$. The resulting bipartite Tanner graph has no $4$-cycle if and only if no two distinct rows of $H$ have $1$ in two or more common columns. Equivalently, every pair of distinct rows has at most one common column in which both entries are $1$. Moreover the Tanner graph is bipartite, so it has no odd cycle; hence, if it has no $4$-cycle, every cycle has length at least $6$.
+\end{theorem}
+
+The rest of the paper proves the five clauses, describes the Lean~4 development, and records the Truth Gate.
+
+\section{The square \texorpdfstring{$Q_2$}{Q2} and the 2-faces of \texorpdfstring{$Q_n$}{Qn}}
+\label{sec:hypercube}
+
+\begin{definition}
+\label{def:q2}
+Identify $\{0,1,2,3\}$ with the binary strings $00, 01, 10, 11$ by the value of the string. Let $b_k(x)$ be bit $k$ of $x$, with $k=0$ the low bit. The Hamming distance is
+\[
+d(x,y) = [b_0(x) \neq b_0(y)] + [b_1(x) \neq b_1(y)],
+\]
+and $x$ is adjacent to $y$ in $Q_2$ when $d(x,y)=1$.
+\end{definition}
+
+\begin{lemma}
+\label{lem:dist}
+$d(0,3)=2$ and $d(1,2)=2$. In particular $0$ is not adjacent to $3$, and $1$ is not adjacent to $2$.
+\end{lemma}
+
+\begin{proof}
+The labels are $0=00$ and $3=11$, so both bits differ. The labels $1=01$ and $2=10$ likewise differ in both bits.
+\end{proof}
+
+\begin{definition}
+A $4$-cycle of $Q_2$ is a quadruple $(a,b,c,d)$ of pairwise distinct vertices such that $a$ is adjacent to $b$, $b$ to $c$, $c$ to $d$, and $d$ to $a$.
+\end{definition}
+
+\begin{theorem}
+\label{thm:graycycle}
+The quadruple $(0,1,3,2)$ is a $4$-cycle of $Q_2$.
+\end{theorem}
+
+\begin{proof}
+The four labels are distinct. The successive pairs are $(00,01)$, $(01,11)$, $(11,10)$ and $(10,00)$, and each pair differs in exactly one bit.
+\end{proof}
+
+\begin{theorem}
+\label{thm:dihedral}
+A quadruple $(a,b,c,d)$ is a $4$-cycle of $Q_2$ if and only if it is one of the eight tuples
+\begin{align*}
+&(0,1,3,2),\ (1,3,2,0),\ (3,2,0,1),\ (2,0,1,3),\\
+&(0,2,3,1),\ (2,3,1,0),\ (3,1,0,2),\ (1,0,2,3).
+\end{align*}
+The first row consists of the cyclic shifts of $(0,1,3,2)$, and the second row consists of the cyclic shifts of its reversal $(0,2,3,1)$.
+\end{theorem}
+
+\begin{proof}
+Each of the eight tuples is a cyclic shift of $(0,1,3,2)$ or of $(0,2,3,1)$, and both of those are $4$-cycles by Theorem~\ref{thm:graycycle} and by reading its edges backwards. Conversely, a $4$-cycle uses four distinct vertices of a four-element set, so it is a cyclic ordering of all four vertices. The vertex $0$ has exactly two neighbours, $1$ and $2$. After a cyclic shift, the cycle starts at $0$, and its second vertex is $1$ or $2$. If the second vertex is $1$, the third vertex is a neighbour of $1$ other than $0$, hence $3$, and the fourth vertex is the remaining vertex $2$. If the second vertex is $2$, the third vertex is $3$ and the fourth is $1$. These are $(0,1,3,2)$ and $(0,2,3,1)$, and undoing the shift places the original quadruple in one of the eight positions. The Lean proof checks the equivalence by exhaustive evaluation over the $4^4 = 256$ quadruples, which is a finite kernel computation.
+\end{proof}
+
+\begin{definition}
+\label{def:qn}
+The vertex set of $Q_n$ is the set of functions $v \colon \{0,\dots,n-1\} \to \{0,1\}$. Two vertices are adjacent when they differ in exactly one coordinate. For a coordinate $i$ and a vertex $v$, write $\operatorname{flip}_i v$ for the vertex that differs from $v$ exactly at $i$.
+\end{definition}
+
+\begin{lemma}
+\label{lem:flip}
+For every $i$ and $v$, $\operatorname{flip}_i(\operatorname{flip}_i v) = v$, and $\operatorname{flip}_i(\operatorname{flip}_j v) = \operatorname{flip}_j(\operatorname{flip}_i v)$. If $i \neq j$, the four vertices $v$, $\operatorname{flip}_i v$, $\operatorname{flip}_j v$ and $\operatorname{flip}_i(\operatorname{flip}_j v)$ are pairwise distinct. A vertex $w$ is adjacent to $u$ if and only if $w = \operatorname{flip}_k u$ for some coordinate $k$.
+\end{lemma}
+
+\begin{proof}
+Flipping a coordinate twice restores the bit, and flips of distinct coordinates act on disjoint bits, so they commute. If $i \neq j$, then $v$ and $\operatorname{flip}_i v$ differ at $i$; $v$ and $\operatorname{flip}_j v$ differ at $j$; $v$ and the double flip differ at $i$; $\operatorname{flip}_i v$ and $\operatorname{flip}_j v$ differ at $i$; $\operatorname{flip}_i v$ and the double flip differ at $j$; and $\operatorname{flip}_j v$ and the double flip differ at $i$. If $w$ differs from $u$ exactly at $k$, then at $k$ the bit of $w$ is the complement of the bit of $u$, and elsewhere the bits agree, so $w = \operatorname{flip}_k u$. The converse holds because $\operatorname{flip}_k u$ differs from $u$ exactly at $k$.
+\end{proof}
+
+\begin{theorem}
+\label{thm:face}
+Let $n$ be arbitrary, let $i \neq j$ be coordinates, and let $v$ be a vertex of $Q_n$. Define $\varphi \colon \{0,1,2,3\} \to Q_n$ by
+\[
+\varphi(0)=v,\qquad \varphi(1)=\operatorname{flip}_i v,\qquad \varphi(2)=\operatorname{flip}_j v,\qquad \varphi(3)=\operatorname{flip}_i(\operatorname{flip}_j v).
+\]
+Then $\varphi$ is injective, its image is exactly the $2$-face $\{v, \operatorname{flip}_i v, \operatorname{flip}_j v, \operatorname{flip}_i(\operatorname{flip}_j v)\}$, and for all $x,y$,
+\[
+x \text{ is adjacent to } y \text{ in } Q_2 \quad\Longleftrightarrow\quad \varphi(x) \text{ is adjacent to } \varphi(y) \text{ in } Q_n.
+\]
+Consequently $\varphi$ is a graph isomorphism from $Q_2$ onto the subgraph induced by the $2$-face, and it carries $0 \to 1 \to 3 \to 2 \to 0$ to the boundary walk $v \to \operatorname{flip}_i v \to \operatorname{flip}_i(\operatorname{flip}_j v) \to \operatorname{flip}_j v \to v$.
+\end{theorem}
+
+\begin{proof}
+Injectivity and the description of the image follow from Lemma~\ref{lem:flip}. For adjacency, the edges of $Q_2$ are the pairs $\{0,1\}$, $\{0,2\}$, $\{1,3\}$ and $\{2,3\}$, in either orientation. Their images are $\{v, \operatorname{flip}_i v\}$, $\{v, \operatorname{flip}_j v\}$, $\{\operatorname{flip}_i v, \operatorname{flip}_i(\operatorname{flip}_j v)\}$ and $\{\operatorname{flip}_j v, \operatorname{flip}_i(\operatorname{flip}_j v)\}$, each of which differs in exactly one coordinate. The non-edges of $Q_2$ are the loops, the pair $\{0,3\}$, whose image $\{v, \operatorname{flip}_i(\operatorname{flip}_j v)\}$ differs in the two coordinates $i$ and $j$, and the pair $\{1,2\}$, whose image $\{\operatorname{flip}_i v, \operatorname{flip}_j v\}$ likewise differs in both coordinates. Hence adjacency is preserved and reflected on all sixteen ordered pairs. The boundary statement is the image of the four edges of Theorem~\ref{thm:graycycle}.
+\end{proof}
+
+\section{The Klein four-group}
+\label{sec:klein}
+
+\begin{definition}
+Let $V_4 = \{0,1\}^2$ with componentwise exclusive-or, written additively. Let $e=(0,0)$, $g_1=(0,1)$ and $g_2=(1,0)$. Define $\operatorname{encode} \colon V_4 \to \{0,1,2,3\}$ by $(0,0)\mapsto 0$, $(0,1)\mapsto 1$, $(1,0)\mapsto 2$, $(1,1)\mapsto 3$.
+\end{definition}
+
+\begin{lemma}
+\label{lem:encode}
+The map $\operatorname{encode}$ is a bijection. The operation is associative, commutative and unital with identity $e$, and every element is its own inverse.
+\end{lemma}
+
+\begin{proof}
+The four pairs are sent to four distinct labels, and the inverse map is the binary expansion of the label. The group laws are identities of exclusive-or on each coordinate, checked on the four, or sixteen, or sixty-four combinations.
+\end{proof}
+
+\begin{theorem}
+\label{thm:cayley}
+Set $p_0 = e$, $p_1 = p_0 + g_1$, $p_2 = p_1 + g_2$, $p_3 = p_2 + g_1$ and $p_4 = p_3 + g_2$. Then
+\[
+\operatorname{encode}(p_0),\ \operatorname{encode}(p_1),\ \operatorname{encode}(p_2),\ \operatorname{encode}(p_3),\ \operatorname{encode}(p_4)
+\]
+are $0,1,3,2,0$. In particular the encoded walk is the Gray $4$-cycle.
+\end{theorem}
+
+\begin{proof}
+Directly, $p_1=(0,1)$, $p_2=(1,1)$, $p_3=(1,0)$ and $p_4=(0,0)$, whose encodings are $1,3,2,0$.
+\end{proof}
+
+\begin{definition}
+Let $\sigma$ be the map on $\{0,1,2,3\}$ with $\sigma(0)=1$, $\sigma(1)=3$, $\sigma(3)=2$ and $\sigma(2)=0$. Write $\sigma^k$ for its $k$-fold iterate.
+\end{definition}
+
+\begin{theorem}
+\label{thm:order}
+The map $\sigma$ is a bijection, hence an element of the symmetric group $S_4$. It has exact order $4$: $\sigma^4$ is the identity, and $\sigma^k$ is not the identity for $k \in \{1,2,3\}$. Moreover $\sigma$ advances the encoded Cayley walk by one step:
+\[
+\sigma(0)=1,\quad \sigma(1)=3,\quad \sigma(3)=2,\quad \sigma(2)=0.
+\]
+\end{theorem}
+
+\begin{proof}
+The map $\sigma^3$ is a two-sided inverse, so $\sigma$ is bijective. The orbit of $0$ is $0,1,3,2,0$, so the least positive $k$ with $\sigma^k(0)=0$ is $4$. The displayed advances are the definition of $\sigma$, and they agree with Theorem~\ref{thm:cayley}.
+\end{proof}
+
+\section{Bit parity and the bipartition}
+\label{sec:parity}
+
+\begin{definition}
+The bit parity of $x \in \{0,1,2,3\}$ is $b_0(x) \oplus b_1(x)$. The vertex is even when the parity is $0$ and odd when the parity is $1$.
+\end{definition}
+
+\begin{lemma}
+\label{lem:parts}
+The even vertices are exactly $\{0,3\}$, and the odd vertices are exactly $\{1,2\}$.
+\end{lemma}
+
+\begin{proof}
+The strings $00$ and $11$ have even weight, and $01$ and $10$ have odd weight.
+\end{proof}
+
+\begin{theorem}
+\label{thm:bipartite}
+Every edge of $Q_2$ joins an even vertex to an odd vertex. Every even vertex is adjacent to every odd vertex. Thus adjacency is exactly the relation of opposite parity, and $Q_2$ is the complete bipartite graph $K_{2,2}$.
+\end{theorem}
+
+\begin{proof}
+Flipping one bit changes the parity, so adjacent vertices have opposite parity. There are two even vertices and two odd vertices, and each of the four cross pairs differs in exactly one bit: $0$ with $1$, $0$ with $2$, $3$ with $1$, and $3$ with $2$. The pairs within a part are the diagonals of Lemma~\ref{lem:dist}.
+\end{proof}
+
+\begin{theorem}
+\label{thm:alternate}
+In every $4$-cycle $(a,b,c,d)$ of $Q_2$, the parities strictly alternate: the parity of $a$ equals the parity of $c$, the parity of $b$ equals the parity of $d$, and the parity of $a$ differs from the parity of $b$.
+\end{theorem}
+
+\begin{proof}
+By Theorem~\ref{thm:bipartite}, each edge reverses parity. Hence $b$ and $d$ have the parity opposite to $a$, and $c$, reached from $b$ by one edge, has the parity of $a$.
+\end{proof}
+
+\section{Discrete curl on faces}
+\label{sec:curl}
+
+\begin{definition}
+For $f \colon \{0,1,2,3\} \to \mathbb{Z}$, the discrete gradient is $df(u,v) = f(v)-f(u)$. For an integer assignment $\omega$ to ordered pairs, the signed circulation around $0 \to 1 \to 3 \to 2 \to 0$ is
+\[
+\operatorname{curl}(\omega) = \omega(0,1)+\omega(1,3)+\omega(3,2)+\omega(2,0).
+\]
+The assignment $\omega$ is antisymmetric when $\omega(u,v) = -\omega(v,u)$ for all $u,v$. It is a discrete gradient on the edges when there exists $f$ such that $\omega(u,v) = df(u,v)$ for every adjacent pair $(u,v)$.
+\end{definition}
+
+\begin{theorem}
+\label{thm:curlzero}
+For every $f \colon \{0,1,2,3\} \to \mathbb{Z}$, $\operatorname{curl}(df) = 0$.
+\end{theorem}
+
+\begin{proof}
+The circulation is $(f(1)-f(0)) + (f(3)-f(1)) + (f(2)-f(3)) + (f(0)-f(2)) = 0$.
+\end{proof}
+
+\begin{theorem}
+\label{thm:facecurl}
+Let $f$ be an integer-valued function on the vertices of $Q_n$, and let $df(u,v)=f(v)-f(u)$. For every pair of coordinates $i,j$ and every base vertex $v$, the signed circulation of $df$ around $v \to \operatorname{flip}_i v \to \operatorname{flip}_i(\operatorname{flip}_j v) \to \operatorname{flip}_j v \to v$ is zero.
+\end{theorem}
+
+\begin{proof}
+The four differences telescope to zero, exactly as in Theorem~\ref{thm:curlzero}. The statement does not require $i \neq j$; when $i=j$ the walk degenerates and the same cancellation holds.
+\end{proof}
+
+\begin{theorem}
+\label{thm:converse}
+Let $\omega$ be an antisymmetric integer assignment to ordered pairs of vertices of $Q_2$. Then $\omega$ is a discrete gradient on the edges of $Q_2$ if and only if $\operatorname{curl}(\omega)=0$.
+\end{theorem}
+
+\begin{proof}
+If $\omega$ agrees with $df$ on every edge, then $\operatorname{curl}(\omega)=\operatorname{curl}(df)=0$ by Theorem~\ref{thm:curlzero}. Conversely, assume $\operatorname{curl}(\omega)=0$ and define
+\[
+f(0)=0,\qquad f(1)=\omega(0,1),\qquad f(2)=\omega(0,2),\qquad f(3)=\omega(0,1)+\omega(1,3).
+\]
+On the edges $\{0,1\}$ and $\{0,2\}$, and on $\{1,3\}$, the difference of $f$ equals $\omega$ by construction, in both orientations by antisymmetry. On the remaining edge $\{2,3\}$, the circulation identity gives
+\[
+\omega(0,1)+\omega(1,3)+\omega(3,2)+\omega(2,0)=0.
+\]
+Antisymmetry rewrites this as $\omega(2,3) = \omega(0,1)+\omega(1,3)-\omega(0,2) = f(3)-f(2)$, and likewise for the reverse orientation. The non-edges are not constrained, because the conclusion is agreement on edges.
+\end{proof}
+
+\section{Tanner graphs and the \texorpdfstring{$C_4$}{C4}-free criterion}
+\label{sec:tanner}
+
+\begin{definition}
+\label{def:tanner}
+Let $H$ be a binary matrix with rows indexed by a finite set of checks and columns indexed by a finite set of variables. The Tanner graph of $H$ has a check node for each row and a variable node for each column, and a check $i$ is adjacent to a variable $j$ precisely when $H_{ij}=1$. There are no edges within either part. A $4$-cycle of the Tanner graph is a pair of distinct checks $i_1 \neq i_2$ and a pair of distinct variables $j_1 \neq j_2$ such that $H_{i_1 j_1}=H_{i_1 j_2}=H_{i_2 j_1}=H_{i_2 j_2}=1$.
+\end{definition}
+
+\begin{lemma}
+\label{lem:tannerbip}
+The Tanner graph is bipartite: every edge joins a check node to a variable node.
+\end{lemma}
+
+\begin{proof}
+This is the definition of adjacency.
+\end{proof}
+
+\begin{theorem}
+\label{thm:c4}
+The Tanner graph of $H$ has no $4$-cycle if and only if no two distinct rows of $H$ have $1$ in two or more common columns. Equivalently, the Tanner graph has no $4$-cycle if and only if every pair of distinct rows has at most one common column in which both entries are $1$.
+\end{theorem}
+
+\begin{proof}
+The two descriptions of a shared pair of ones are the same four incidences, with the roles of the two checks and the two variables unchanged. Thus the existence of a $4$-cycle is the existence of two distinct rows with two distinct shared columns. For the cardinality form, let $N(i_1,i_2)$ be the number of columns in which both rows are $1$. If two distinct shared columns exist, they contribute two to the count, so $N \ge 2$. If $N \ge 2$, scan the columns in order. When the count first reaches two, the column that raises it is shared, and an earlier shared column exists because the count was already positive; the two columns are distinct. Hence $N \ge 2$ if and only if two distinct shared columns exist, and $N \le 1$ if and only if no such pair exists.
+\end{proof}
+
+\begin{definition}
+A simple cycle of the Tanner graph is a list of distinct nodes of length at least $3$ in which consecutive nodes, including the last and the first, are adjacent.
+\end{definition}
+
+\begin{lemma}
+\label{lem:even}
+Every simple cycle of the Tanner graph has even length.
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{lem:tannerbip}, the side of a node flips at every step of the cycle. After $k$ steps the side equals the starting side if $k$ is even and the opposite side if $k$ is odd. After a full traversal the side has returned, so the length is even.
+\end{proof}
+
+\begin{lemma}
+\label{lem:lengthfour}
+Every simple cycle of length $4$ in the Tanner graph determines a $4$-cycle in the sense of Definition~\ref{def:tanner}. Conversely, every such $4$-cycle is the node list of a simple cycle of length $4$.
+\end{lemma}
+
+\begin{proof}
+Let the nodes in cyclic order be $x_0,x_1,x_2,x_3$. They are distinct, and the sides alternate. If $x_0$ is a check, then $x_1$ and $x_3$ are variables and $x_2$ is a check; the two checks are distinct and the two variables are distinct, and the four edges are the four incidences. If $x_0$ is a variable, the same conclusion holds with the roles of the two positions exchanged. Conversely, if $i_1 \neq i_2$ and $j_1 \neq j_2$ realize all four incidences, the list $(\text{check } i_1,\ \text{variable } j_1,\ \text{check } i_2,\ \text{variable } j_2)$ has four distinct nodes and four edges.
+\end{proof}
+
+\begin{theorem}
+\label{thm:girth}
+If the Tanner graph of $H$ has no $4$-cycle, then every simple cycle has length at least $6$. Conversely, if every simple cycle has length at least $6$, then the Tanner graph has no $4$-cycle.
+\end{theorem}
+
+\begin{proof}
+A simple cycle has length at least $3$ and, by Lemma~\ref{lem:even}, even length. If its length is less than $6$, the length is $4$, and Lemma~\ref{lem:lengthfour} produces a $4$-cycle, contradicting the hypothesis. Conversely, a $4$-cycle produces a simple cycle of length $4$ by Lemma~\ref{lem:lengthfour}, which is shorter than $6$.
+\end{proof}
+
+Thus the row condition of Theorem~\ref{thm:c4} is exactly the condition that the bipartite Tanner graph has girth at least $6$ whenever it has a cycle, and it holds vacuously of cycle lengths when the graph is a forest.
+
+\section{Lean 4 formalization}
+\label{sec:lean}
+
+The development is written in Lean~4.30.0 and uses only the core library. There is no Mathlib dependency, and \texttt{lake-manifest.json} lists no packages. The modules are:
+\begin{itemize}
+\item \texttt{Gray4Cycle/Hypercube.lean}: bits via \texttt{Nat.testBit}, Hamming distance, adjacency on \texttt{Fin 4}, the 4-cycle predicate, the eight dihedral images, coordinate flips on \texttt{Fin n -> Bool}, and the face labelling.
+\item \texttt{Gray4Cycle/KleinV4.lean}: $V_4$ as \texttt{Bool x Bool}, the encoding, the alternating Cayley trace, and the permutation $\sigma$ with its order.
+\item \texttt{Gray4Cycle/Parity.lean}: bit parity, the bipartition, and alternation on 4-cycles.
+\item \texttt{Gray4Cycle/DiscreteCurl.lean}: discrete gradients, signed circulation, the converse on $Q_2$, and vanishing on every $2$-face of $Q_n$.
+\item \texttt{Gray4Cycle/TannerLDPC.lean}: Tanner nodes, the $4$-cycle predicate, row overlap cardinality by recursion on the column bound, simple cycles as nodup lists, and the girth bound.
+\end{itemize}
+
+Finite statements about \texttt{Fin 4} are proved by \texttt{decide}, which evaluates the decidable proposition in the kernel. The proof term is checked by the kernel, and \texttt{native\_decide} is not used. Statements quantified over arbitrary $n$, or over arbitrary matrices, are proved by structural reasoning: function extensionality for vertices of $Q_n$, induction on the column bound for overlap counts, and induction on position for the bipartition of a cycle.
+
+\begin{longtable}{@{}p{0.46\textwidth}p{0.46\textwidth}@{}}
+\toprule
+Paper statement & Lean declaration \\
+\midrule
+\endhead
+Lemma~\ref{lem:dist}, $d(0,3)=2$ & \texttt{hamming\_zero\_three}, \texttt{not\_adj\_zero\_three} \\
+Theorem~\ref{thm:graycycle}, the Gray walk is a 4-cycle & \texttt{gray\_is\_four\_cycle} \\
+Theorem~\ref{thm:dihedral}, uniqueness up to dihedral symmetry & \texttt{four\_cycle\_unique\_up\_to\_dihedral}, \texttt{four\_cycle\_iff\_dihedral} \\
+Theorem~\ref{thm:face}, every 2-face is isomorphic to $Q_2$ & \texttt{two\_face\_iso\_Q2}, \texttt{face\_carries\_gray\_cycle} \\
+Lemma~\ref{lem:encode}, encoding and group laws & \texttt{encode\_decode}, \texttt{decode\_encode}, \texttt{v4\_group\_laws} \\
+Theorem~\ref{thm:cayley}, alternating generators trace the Gray cycle & \texttt{cayley\_trace}, \texttt{cayley\_trace\_is\_gray\_cycle} \\
+Theorem~\ref{thm:order}, $\sigma$ is a bijection of exact order 4 & \texttt{sigma\_bijective}, \texttt{sigma\_order\_four}, \texttt{sigma\_matches\_cayley} \\
+Lemma~\ref{lem:parts} and Theorem~\ref{thm:bipartite}, $K_{2,2}$ & \texttt{even\_parity\_iff}, \texttt{odd\_parity\_iff}, \texttt{adj\_flips\_parity}, \texttt{even\_adj\_odd}, \texttt{adj\_iff\_opposite\_parity} \\
+Theorem~\ref{thm:alternate}, parity alternation & \texttt{four\_cycle\_parity\_alternates} \\
+Theorem~\ref{thm:curlzero}, $\operatorname{curl}(df)=0$ & \texttt{curl\_dgrad} \\
+Theorem~\ref{thm:facecurl}, vanishing on $2$-faces of $Q_n$ & \texttt{faceCurl\_dgradN} \\
+Theorem~\ref{thm:converse}, converse on $Q_2$ & \texttt{edge\_gradient\_iff\_curl\_zero} \\
+Lemma~\ref{lem:tannerbip}, Tanner bipartiteness & \texttt{tanner\_bipartite} \\
+Theorem~\ref{thm:c4}, $C_4$-free criterion & \texttt{c4Free\_iff\_no\_rows\_share\_two}, \texttt{c4Free\_iff\_forall\_rows}, \texttt{c4Free\_iff\_rowOverlap\_le\_one} \\
+Lemma~\ref{lem:even}, even cycle length & \texttt{tanner\_cycle\_even} \\
+Theorem~\ref{thm:girth}, girth at least 6 & \texttt{c4Free\_cycle\_length\_ge\_six}, \texttt{c4Free\_iff\_girth\_ge\_six} \\
+Theorem~\ref{thm:main}, Main Theorem & \texttt{Semantics.formal\_claim}, \texttt{Semantics.paper\_claim}, \texttt{Semantics.intended\_correspondence} \\
+\bottomrule
+\end{longtable}
+
+\section{Truth Gate}
+\label{sec:truth}
+
+The file \texttt{Semantics.lean} defines \texttt{formal\_claim} as the conjunction of the five development theorems, stated with the predicates of the development. It defines \texttt{paper\_claim} as an independent transcription of Theorem~\ref{thm:main}. The transcription uses its own predicates, written from the English clauses: list-indexed cycles, explicit bit tests, and quantifiers that follow the wording of Section~\ref{sec:main}. It does not refer to \texttt{formal\_claim}. The doc comment of \texttt{paper\_claim} quotes Theorem~\ref{thm:main} verbatim, names the file \texttt{paper/main.tex}, records the SHA-256 hash of that file, and names Section~\ref{sec:main}.
+
+The theorem \texttt{intended\_correspondence} proves \texttt{formal\_claim} equivalent to \texttt{paper\_claim}. The proof translates each clause between the two formulations. It is not \texttt{Iff.rfl} and not \texttt{rfl}. The public theorem \texttt{main\_theorem\_locked} is obtained by applying the forward direction of \texttt{intended\_correspondence} to the formal conjunction.
+
+The script \texttt{scripts/verify-lock.sh} checks that the sources contain no \texttt{sorry}, \texttt{admit} or \texttt{native\_decide}; that \texttt{paper\_claim} does not mention \texttt{formal\_claim}; that the correspondence is not proved by \texttt{Iff.rfl} or \texttt{rfl}; that the SHA-256 recorded in \texttt{Semantics.lean} and in \texttt{truth-gate.lock.json} equals the SHA-256 of \texttt{paper/main.tex}; that the quoted English occurs in the paper; that \texttt{lake build} succeeds; and that \texttt{\#print axioms} for \texttt{intended\_correspondence} and for every public theorem reports only \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. The lock file records the statement hashes, the paper hash, the toolchain, and the lock status \texttt{locked}.
+
+The kernel certifies that the Lean proofs inhabit the stated propositions. The fidelity of \texttt{paper\_claim} to the English of Theorem~\ref{thm:main} is a matter of reading the transcription against the quotation, which the doc comment makes possible by carrying the quotation and the hash of the source file.
+
+\section{Conclusion}
+
+The closed walk $0 \to 1 \to 3 \to 2 \to 0$ is the cyclic two-bit Gray code, the boundary of $Q_2$, the alternating Cayley walk of $V_4$, and the permutation $(0\ 1\ 3\ 2)$ of order $4$. It is the unique $4$-cycle of $Q_2$ up to the dihedral action, and it is the model of every $2$-face of every $Q_n$. Parity forces it to alternate between $\{0,3\}$ and $\{1,2\}$. Discrete gradients have zero circulation around it and around every hypercube $2$-face, and on $Q_2$ vanishing circulation characterizes gradients among antisymmetric cochains. In a Tanner graph the same $4$-cycle is exactly the event that two rows of the parity-check matrix share two ones, and excluding it raises the girth of the bipartite graph to at least $6$. All of these statements are formalized in pure Lean~4 core and locked to the Main Theorem by the Truth Gate.
+
+\section*{Data and code availability}
+
+The Lean sources, the Truth Gate files, and this manuscript are in the repository \texttt{BenFrohman/gray-4cycle-q2-lean}. The version DOI is \href{https://doi.org/10.5281/zenodo.25728360}{10.5281/zenodo.25728360}, and the concept DOI is \href{https://doi.org/10.5281/zenodo.25728359}{10.5281/zenodo.25728359}. The sources are licensed under the Apache License, Version 2.0.
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}
