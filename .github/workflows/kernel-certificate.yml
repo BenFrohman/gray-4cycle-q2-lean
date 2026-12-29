@@ -107,7 +107,7 @@ jobs:
           open('cert-out/modules.txt', 'w').write('\n'.join(mods) + '\n')
           names = ', '.join('`' + '.'.join('«' + p + '»' for p in m.split('.')) for m in mods)
           imports = '\n'.join('import ' + '.'.join('«' + p + '»' for p in m.split('.')) for m in mods)
-          open('cert-out/KernelCertificateAudit.lean', 'w').write(f"""import Lean
+          open('/tmp/KernelCertificateAudit.lean', 'w').write(f"""import Lean
           {imports}
 
           open Lean Elab Command
@@ -133,7 +133,7 @@ jobs:
           """)
           print(f'{len(mods)} modules')
           PY
-          lake env lean cert-out/KernelCertificateAudit.lean > cert-out/axioms.raw.txt 2>&1 || { cat cert-out/axioms.raw.txt; exit 1; }
+          lake env lean /tmp/KernelCertificateAudit.lean > cert-out/axioms.raw.txt 2>&1 || { cat cert-out/axioms.raw.txt; exit 1; }
           python3 - <<'PY' > cert-out/axioms.txt || { tail -50 cert-out/axioms.txt; exit 1; }
           import re, sys
 
