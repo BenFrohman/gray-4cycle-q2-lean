@@ -2,11 +2,21 @@ Gray 4-Cycle Q2 Lean (gray-4cycle-q2-lean)
 Copyright (c) 2026 Benjamin Stanley Frohman
 ORCID: https://orcid.org/0009-0006-7068-3718
 
-This product includes software and documentation developed by
-Benjamin Stanley Frohman, licensed under the Apache License, Version 2.0.
+This product includes Lean 4 source code and verification scripts developed by
+Benjamin Stanley Frohman, licensed under the Apache License, Version 2.0
+(see LICENSE).
+
+The accompanying paper and manuscript files in paper/ (paper/main.tex,
+paper/main.pdf, paper/references.bib) and the Zenodo deposit metadata are
+licensed under Creative Commons Attribution 4.0 International (CC BY 4.0;
+see paper/LICENSE-CC-BY-4.0.txt).
+
+Contributor (Other): Mr. Pumpkin Head (formalization, typesetting, and
+verification assistance). All mathematical claims are machine-checked by the
+Lean 4.30.0 kernel.
 
 Repository: https://github.com/BenFrohman/gray-4cycle-q2-lean
-Zenodo DOI: 10.5281/zenodo.25728360
+Zenodo DOI (v1.0.1): 10.5281/zenodo.25818279
 Concept DOI: 10.5281/zenodo.25728359
-Version: v1.0.0
-Publication date: 2026-12-28
+Version: v1.0.1
+Publication date: 2026-12-30

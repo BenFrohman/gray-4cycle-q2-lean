@@ -233,7 +233,7 @@ def paperCycle {m n : Nat} (H : Fin m → Fin n → Bool) (xs : List (PaperNode 
 Paper claim, the independent transcription of the Main Theorem.
 
 Source: `paper/main.tex`, Section 2, Theorem 2.1 (Main Theorem).
-SHA-256 of `paper/main.tex`: `79ab77fd8d8e4f52ce7a5182b4fc9a3bf9eb1407e3ca49003bf16e8b49073ded`
+SHA-256 of `paper/main.tex`: `6e8c2094d73e6a90a8d7674a20250ee9a1e8d8d9dae8abe6081fc692475e62de`
 
 Verbatim English quote:
 

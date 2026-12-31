@@ -4,7 +4,7 @@
 [![Truth Gate](https://github.com/BenFrohman/gray-4cycle-q2-lean/actions/workflows/truth-gate.yml/badge.svg)](https://github.com/BenFrohman/gray-4cycle-q2-lean/actions/workflows/truth-gate.yml)
 [![Citation check](https://github.com/BenFrohman/gray-4cycle-q2-lean/actions/workflows/citation-check.yml/badge.svg)](https://github.com/BenFrohman/gray-4cycle-q2-lean/actions/workflows/citation-check.yml)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25728360.svg)](https://doi.org/10.5281/zenodo.25728360)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25818279.svg)](https://doi.org/10.5281/zenodo.25818279)
 [![ORCID](https://img.shields.io/badge/ORCID-0009--0006--7068--3718-a6ce39.svg)](https://orcid.org/0009-0006-7068-3718)
 
 Pure Lean 4 core formalization of the closed walk `0 → 1 → 3 → 2 → 0`: the cyclic 2-bit Gray code, the boundary of the square (Q_2), and the alternating Cayley walk of the Klein four-group (V_4).
@@ -45,9 +45,9 @@ bash scripts/verify-lock.sh
 
 ## Paper
 
-- Version: v1.0.0
-- Date: 2026-12-28
-- Zenodo DOI: [10.5281/zenodo.25728360](https://doi.org/10.5281/zenodo.25728360)
+- Version: v1.0.1
+- Date: 2026-12-30
+- Zenodo DOI: [10.5281/zenodo.25818279](https://doi.org/10.5281/zenodo.25818279)
 - Concept DOI: [10.5281/zenodo.25728359](https://doi.org/10.5281/zenodo.25728359)
 
 ## Citation
@@ -59,17 +59,21 @@ Cite this repository using [`CITATION.cff`](CITATION.cff).
   author  = {Frohman, Benjamin Stanley},
   title   = {The Gray 4-Cycle 0 → 1 → 3 → 2 → 0: Hypercube Faces, the Klein Four-Group, Parity, Discrete Curl, and the Tanner C4-Free Criterion},
   year    = {2026},
-  version = {1.0.0},
-  doi     = {10.5281/zenodo.25728360},
-  url     = {https://doi.org/10.5281/zenodo.25728360},
+  version = {1.0.1},
+  doi     = {10.5281/zenodo.25818279},
+  url     = {https://doi.org/10.5281/zenodo.25818279},
   license = {Apache-2.0}
 }
 ```
 
-Zenodo DOI: [10.5281/zenodo.25728360](https://doi.org/10.5281/zenodo.25728360). Concept DOI: [10.5281/zenodo.25728359](https://doi.org/10.5281/zenodo.25728359).
+Zenodo DOI: [10.5281/zenodo.25818279](https://doi.org/10.5281/zenodo.25818279). Concept DOI: [10.5281/zenodo.25728359](https://doi.org/10.5281/zenodo.25728359).
 
 ## License
 
-Apache License 2.0. See [`LICENSE`](LICENSE) and [`NOTICE`](NOTICE).
+Code (Lean 4 sources and scripts): Apache License 2.0 — see [`LICENSE`](LICENSE) and [`NOTICE`](NOTICE).
+
+Paper and deposit metadata (`paper/`): Creative Commons Attribution 4.0 International (CC BY 4.0) — see [`paper/LICENSE-CC-BY-4.0.txt`](paper/LICENSE-CC-BY-4.0.txt).
+
+Contributor (Other): Mr. Pumpkin Head.
 
 Sole author: Benjamin Stanley Frohman, ORCID [0009-0006-7068-3718](https://orcid.org/0009-0006-7068-3718).
